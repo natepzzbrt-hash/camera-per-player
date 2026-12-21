@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAMERA PER PLAYER // Content Warning mod</title>
+<meta name="description" content="Free Content Warning mod: a camera for every player, infinite film, mimics that copy your friends' voice and movement, livelier chat. Direct download, no ads.">
+<meta name="theme-color" content="#050505">
+<style>
+  :root {
+    --bg: #050505;
+    --ink: #ece8da;
+    --dim: #8d897c;
+    --line: rgba(236,232,218,.14);
+    --yellow: #ffe14d;
+    --red: #ff3b30;
+    --green: #7dff9a;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+    --x: 32vw; --y: 42vh;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--yellow); color: #000; }
+
+  /* ---------- the dark + your flashlight ---------- */
+  .dark {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none;
+    background: radial-gradient(circle 520px at var(--x) var(--y), transparent 0, rgba(0,0,0,.18) 50%, rgba(0,0,0,.6) 100%);
+  }
+  .grain { position: fixed; inset: -50%; z-index: 51; pointer-events: none; opacity: .045; mix-blend-mode: screen; }
+  .scan {
+    position: fixed; inset: 0; z-index: 52; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  }
+  .roll { position: fixed; left: 0; right: 0; height: 120px; z-index: 52; pointer-events: none;
+    background: linear-gradient(transparent, rgba(255,255,255,.035), transparent); animation: roll 7s linear infinite; }
+  @keyframes roll { from { top: -120px; } to { top: 100vh; } }
+
+  /* ---------- viewfinder HUD ---------- */
+  .hud { position: fixed; inset: 14px; z-index: 60; pointer-events: none; font: 600 13px/1 var(--mono); letter-spacing: .14em; }
+  .hud .c { position: absolute; width: 34px; height: 34px; border: 2px solid rgba(236,232,218,.55); }
+  .hud .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+  .hud .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .hud .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+  .hud .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .hud .t { position: absolute; color: rgba(236,232,218,.8); text-shadow: 0 0 6px rgba(0,0,0,.9); }
+  .rec { top: 18px; left: 48px; display: flex; align-items: center; gap: 8px; }
+  .rec i { width: 11px; height: 11px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .bat { top: 18px; right: 48px; display: flex; align-items: center; gap: 8px; }
+  .bat b { display: inline-block; width: 30px; height: 13px; border: 2px solid currentColor; position: relative; }
+  .bat b::before { content: ""; position: absolute; inset: 2px; background: var(--green); }
+  .bat b::after { content: ""; position: absolute; right: -5px; top: 2px; width: 3px; height: 5px; background: currentColor; }
+  .film { bottom: 18px; left: 48px; }
+  .views { bottom: 18px; right: 48px; color: var(--yellow) !important; }
+  .cross { top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px; position: absolute; opacity: .35; }
+  .cross::before, .cross::after { content: ""; position: absolute; background: var(--ink); }
+  .cross::before { left: 10px; top: 0; width: 2px; height: 22px; }
+  .cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
+  @media (max-width: 700px) { .hud .cross, .hud .film { display: none; } .hud { font-size: 11px; } }
+
+  main { position: relative; z-index: 10; }
+  section { max-width: 1080px; margin: 0 auto; padding: 90px 28px; }
+
+  /* ---------- hero ---------- */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1.35fr .9fr; gap: 40px; align-items: center; padding-top: 70px; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+  .tag { font: 600 13px var(--mono); letter-spacing: .28em; color: var(--dim); }
+  .tag em { color: var(--red); font-style: normal; }
+  h1 {
+    font: 900 clamp(54px, 10vw, 128px)/.86 "Impact", "Haettenschweiler", "Arial Black", system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: -.01em; margin: 18px 0 22px; position: relative;
+  }
+  h1 .y { color: var(--yellow); }
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after {
+    content: attr(data-t); position: absolute; left: 0; top: 0; width: 100%; opacity: 0; pointer-events: none;
+  }
+  .glitch.go::before { opacity: .9; color: #0ff; transform: translate(-6px, 2px); clip-path: inset(8% 0 55% 0); }
+  .glitch.go::after  { opacity: .9; color: #f0f; transform: translate(6px, -2px); clip-path: inset(58% 0 6% 0); }
+  .glitch.go { transform: skewX(-4deg); }
+  .typed { font: 500 19px/1.5 var(--mono); color: var(--dim); min-height: 3em; max-width: 600px; }
+  .typed .cur { display: inline-block; width: .6em; height: 1.05em; background: var(--yellow); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+
+  .dl { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .btn {
+    position: relative; display: inline-flex; align-items: center; gap: 14px; overflow: hidden;
+    background: var(--yellow); color: #000; text-decoration: none; text-transform: uppercase;
+    font: 900 22px/1 "Impact", "Arial Black", system-ui, sans-serif; letter-spacing: .04em;
+    padding: 20px 30px; border-radius: 4px; clip-path: polygon(0 0, 100% 0, 100% 70%, 94% 100%, 0 100%);
+    box-shadow: 0 0 40px -6px rgba(255,225,77,.6); transition: transform .15s, box-shadow .2s;
+  }
+  .btn::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.7), transparent); animation: shine 3.2s infinite; }
+  @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+  .btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 0 70px -4px rgba(255,225,77,.85); }
+  .btn svg { width: 26px; height: 26px; }
+  .small { font: 13px/1.5 var(--mono); color: var(--dim); }
+  .small b { color: var(--ink); }
+
+  /* ---------- live chat ---------- */
+  .chat {
+    height: 520px; border: 1px solid var(--line); background: rgba(14,14,12,.72); backdrop-filter: blur(4px);
+    border-radius: 6px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .chat header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px;
+    border-bottom: 1px solid var(--line); font: 600 12px var(--mono); letter-spacing: .16em; color: var(--dim); }
+  .chat header span:first-child::before { content: "\25CF  "; color: var(--red); }
+  .feed { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px 12px; gap: 8px;
+    mask-image: linear-gradient(transparent, #000 30%); -webkit-mask-image: linear-gradient(transparent, #000 30%); }
+  .msg { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; animation: pop .35s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px); } }
+  .face { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--mono); color: #000; transform: rotate(90deg); }
+  .msg p { margin: 0; font-size: 15px; line-height: 1.35; }
+  .msg small { font: 11px var(--mono); color: var(--dim); white-space: nowrap; }
+  .msg.hot p { color: var(--yellow); font-weight: 700; }
+
+  /* ---------- headings ---------- */
+  h2 { font: 900 clamp(38px, 6vw, 72px)/.9 "Impact", "Arial Black", system-ui, sans-serif; text-transform: uppercase; margin: 0 0 12px; }
+  .kicker { font: 600 13px var(--mono); letter-spacing: .28em; color: var(--yellow); }
+  .lead { color: var(--dim); max-width: 620px; font-size: 18px; margin: 0 0 40px; }
+
+  /* ---------- clips (features) ---------- */
+  .clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .clip { position: relative; border: 1px solid var(--line); background: linear-gradient(180deg, #121210, #0a0a09);
+    border-radius: 6px; padding: 18px 18px 20px; overflow: hidden; transition: transform .2s, border-color .2s; }
+  .clip:hover { transform: translateY(-4px) rotate(-.4deg); border-color: rgba(255,225,77,.55); }
+  .clip .no { font: 600 11px var(--mono); letter-spacing: .2em; color: var(--dim); display: flex; justify-content: space-between; }
+  .clip .no i { font-style: normal; color: var(--red); }
+  .clip .ico { font-size: 34px; margin: 14px 0 8px; filter: grayscale(.2); }
+  .clip h3 { margin: 0 0 6px; font-size: 19px; }
+  .clip p { margin: 0; color: var(--dim); font-size: 15px; }
+  .clip .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--yellow); transition: width .6s; }
+  .clip:hover .bar { width: 100%; }
+
+  /* ---------- the mimic ---------- */
+  .mimic { position: relative; }
+  .mimic-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+  @media (max-width: 860px) { .mimic-wrap { grid-template-columns: 1fr; } }
+  .duo { display: flex; justify-content: center; gap: 34px; perspective: 600px; }
+  .visor {
+    width: 150px; height: 190px; border-radius: 70px 70px 46px 46px; position: relative; cursor: pointer;
+    background: radial-gradient(circle at 35% 25%, #f4ef9c, #c5b93a 60%, #6d6519); box-shadow: inset 0 -12px 0 rgba(0,0,0,.25), 0 20px 50px -10px rgba(0,0,0,.9);
+    transition: transform .4s cubic-bezier(.2,1.6,.4,1);
+  }
+  .visor .glass { position: absolute; left: 18px; right: 18px; top: 34px; height: 92px; border-radius: 34px;
+    background: #101a1a; display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 0 18px rgba(0,0,0,.9); }
+  .visor .glass span { font: 700 40px var(--mono); color: #bff; transform: rotate(90deg); text-shadow: 0 0 12px rgba(150,255,255,.8); transition: color .15s; }
+  .visor .lab { position: absolute; bottom: -34px; left: 0; right: 0; text-align: center; font: 600 12px var(--mono); letter-spacing: .2em; color: var(--dim); }
+  .visor.fake:hover, .visor.fake.caught { animation: shake .12s infinite; }
+  .visor.fake:hover .glass, .visor.fake.caught .glass { background: #2a0504; }
+  .visor.fake:hover .glass span, .visor.fake.caught .glass span { color: var(--red); text-shadow: 0 0 16px var(--red); }
+  @keyframes shake { 0% { transform: translate(0,0) } 25% { transform: translate(2px,-1px) } 50% { transform: translate(-2px,1px) } 75% { transform: translate(1px,2px) } }
+  .warn { font: 600 13px var(--mono); color: var(--red); letter-spacing: .14em; margin-top: 54px; text-align: center; min-height: 1.4em; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .list li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+  .list li b { display: block; }
+  .list li span { color: var(--dim); font-size: 15px; }
+  .list .n { font: 700 13px var(--mono); color: var(--red); padding-top: 3px; }
+
+  /* ---------- install terminal ---------- */
+  .term { border: 1px solid var(--line); border-radius: 8px; background: #0b0c0b; overflow: hidden; max-width: 820px; }
+  .term .top { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .term .top i { width: 11px; height: 11px; border-radius: 50%; background: #333; }
+  .term .top i:first-child { background: var(--red); }
+  .term ol { margin: 0; padding: 22px 26px 24px 54px; font: 15px/1.9 var(--mono); }
+  .term li::marker { color: var(--yellow); font-weight: 700; }
+  .term code { color: var(--green); }
+  .note { margin-top: 18px; font-size: 15px; color: var(--dim); border-left: 3px solid var(--yellow); padding-left: 14px; max-width: 820px; }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 30px; }
+  .key { display: flex; align-items: center; gap: 14px; }
+  kbd { font: 700 20px var(--mono); min-width: 56px; height: 56px; display: inline-grid; place-items: center; padding: 0 12px;
+    background: linear-gradient(#2b2b27, #1b1b18); border: 1px solid #44443d; border-bottom-width: 5px; border-radius: 8px; color: var(--yellow); }
+
+  details { border: 1px solid var(--line); background: #0d0d0c; border-radius: 6px; padding: 14px 18px; margin-bottom: 10px; max-width: 820px; }
+  summary { cursor: pointer; font-weight: 600; list-style: none; }
+  summary::before { content: "+ "; color: var(--yellow); font-family: var(--mono); }
+  details[open] summary::before { content: "- "; }
+  details p { color: var(--dim); margin: 10px 0 2px; }
+  code { font-family: var(--mono); font-size: .92em; background: #1d1d1a; padding: 1px 6px; border-radius: 4px; }
+
+  .end { text-align: center; padding-bottom: 130px; }
+  footer { max-width: 1080px; margin: 0 auto; padding: 24px 28px 60px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); }
+  footer a { color: var(--dim); }
+
+  /* the mimic peeking from the edge after you look away */
+  .peek { position: fixed; right: -40px; bottom: 18vh; z-index: 49; width: 110px; height: 140px; border-radius: 52px 52px 34px 34px;
+    background: radial-gradient(circle at 35% 25%, #e9e38e, #a99f2e 60%, #4f4911); transform: translateX(120%) rotate(-12deg);
+    transition: transform 1.4s cubic-bezier(.2,.9,.2,1); pointer-events: none; }
+  .peek .glass { position: absolute; left: 13px; right: 13px; top: 26px; height: 66px; border-radius: 26px; background: #2a0504; display: grid; place-items: center; }
+  .peek .glass span { font: 700 30px var(--mono); color: var(--red); transform: rotate(90deg); text-shadow: 0 0 14px var(--red); }
+  .peek.on { transform: translateX(0) rotate(-12deg); }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .7s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="dark" aria-hidden="true"></div>
+<canvas class="grain" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+<div class="roll" aria-hidden="true"></div>
+
+<div class="hud" aria-hidden="true">
+  <div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>
+  <div class="t rec"><i></i>REC <span id="clock">00:00:00</span></div>
+  <div class="t bat">INF <b></b></div>
+  <div class="t film">FILM &infin; &nbsp;&middot;&nbsp; 120%</div>
+  <div class="t views"><span id="views">0</span> VIEWS</div>
+  <div class="cross"></div>
+</div>
+
+<div class="peek" aria-hidden="true"><div class="glass"><span>:D</span></div></div>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="tag">CONTENT WARNING MOD &nbsp;//&nbsp; <em>V1.4.0</em></div>
+      <h1><span class="glitch" data-t="CAMERA">CAMERA</span><br><span class="glitch y" data-t="PER PLAYER">PER PLAYER</span></h1>
+      <div class="typed" id="typed"><span class="cur"></span></div>
+      <div class="dl">
+        <a class="btn" href="CameraPerPlayer-v1.4.0.zip" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+          Download
+        </a>
+        <div class="small"><b>FREE</b> &middot; NO ADS &middot; WINDOWS<br>0.7 MB &middot; ZIP + 1-CLICK INSTALLER</div>
+      </div>
+    </div>
+    <aside class="chat" aria-label="Fake live comments">
+      <header><span>LIVE COMMENTS</span><span id="watching">0 WATCHING</span></header>
+      <div class="feed" id="feed"></div>
+    </aside>
+  </section>
+
+  <section>
+    <div class="kicker reveal">// FOOTAGE</div>
+    <h2 class="reveal">What's on the tape</h2>
+    <p class="lead reveal">Everything your crew gets the second you install it.</p>
+    <div class="clips">
+      <div class="clip reveal"><div class="no">CLIP 01 <i>&#9679;</i></div><div class="ico">&#127909;</div><h3>A camera for everyone</h3><p>One camera per player, every day, with infinite film.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 02 <i>&#9679;</i></div><div class="ico">&#129761;</div><h3>Built to survive</h3><p>Infinite oxygen, stamina and flashlight. You take half damage.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 03 <i>&#9679;</i></div><div class="ico">&#128274;</div><h3>Keep your camera</h3><p>Die, and the camera stays in your inventory.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 04 <i>&#9679;</i></div><div class="ico">&#9904;</div><h3>Dead body memories</h3><p>Throw a fallen friend into the extractor and get their whole dive, from their eyes.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 05 <i>&#9679;</i></div><div class="ico">&#9889;</div><h3>Fast extraction</h3><p>Videos come out way sooner, and sending adapts to bad wifi.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 06 <i>&#9679;</i></div><div class="ico">&#128172;</div><h3>A chat that's alive</h3><p>Way more viewers, reacting to every scare and roasting you by name.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 07 <i>&#9679;</i></div><div class="ico">&#128205;</div><h3>Find the bell</h3><p>Press B and a trail of glowing dots leads you back to the diving bell.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 08 <i>&#9679;</i></div><div class="ico">&#128225;</div><h3>Stays connected</h3><p>Rides out weak wifi, and tells you why if you get dropped.</p><div class="bar"></div></div>
+    </div>
+  </section>
+
+  <section class="mimic">
+    <div class="mimic-wrap">
+      <div>
+        <div class="kicker reveal" style="color:var(--red)">// WARNING</div>
+        <h2 class="reveal">One of you<br>isn't real</h2>
+        <p class="lead reveal">Somewhere in the dive, a mimic wears your friend's face. It studied them.</p>
+        <ul class="list">
+          <li class="reveal"><span class="n">01</span><div><b>It moves like them</b><span>It learns how each player walks, strafes, crouch-spams, jumps and looks around, and copies it.</span></div></li>
+          <li class="reveal"><span class="n">02</span><div><b>It talks like them</b><span>It replays things your friends actually said in voice chat. Yours too.</span></div></li>
+          <li class="reveal"><span class="n">03</span><div><b>Don't look away</b><span>It creeps up when you turn your back, and freezes, staring, when you turn around.</span></div></li>
+          <li class="reveal"><span class="n">04</span><div><b>Then it smiles</b><span>When nobody's watching, its face goes red, its voice goes wrong, and it reaches for you.</span></div></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="duo">
+          <div class="visor" id="v1"><div class="glass"><span>:)</span></div><div class="lab">FRIEND</div></div>
+          <div class="visor" id="v2"><div class="glass"><span>:)</span></div><div class="lab">FRIEND</div></div>
+        </div>
+        <div class="warn" id="warn">hover to find the fake</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="kicker reveal">// SETUP</div>
+    <h2 class="reveal">Install in 30 seconds</h2>
+    <div class="term reveal">
+      <div class="top"><i></i><i></i><i></i></div>
+      <ol>
+        <li>Download the zip and <b>extract</b> it (right-click &rarr; Extract All)</li>
+        <li>Close Content Warning</li>
+        <li>Double-click <code>Install Camera Per Player.bat</code></li>
+        <li>Launch the game from Steam. That's it.</li>
+      </ol>
+    </div>
+    <p class="note reveal">Everyone in the lobby needs it. Installing over an old version is fine. If Windows says "Windows protected your PC", click <b>More info</b> &rarr; <b>Run anyway</b>.</p>
+    <div class="keys reveal">
+      <div class="key"><kbd>B</kbd><span>Path to the diving bell</span></div>
+      <div class="key"><kbd>F9</kbd><span>Host, underground: spawn a mimic now</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker reveal">// HELP</div>
+    <h2 class="reveal">Something wrong?</h2>
+    <details class="reveal"><summary>The installer can't find the game</summary><p>Make sure Content Warning is installed through Steam and has been started once. If copying fails, right-click the .bat &rarr; <b>Run as administrator</b>.</p></details>
+    <details class="reveal"><summary>Someone keeps disconnecting while videos send</summary><p>In the game folder open <code>BepInEx\config\local.cameraperplayer.cfg</code> and set <code>ClipSendFastestInterval = 0.2</code> (normal game speed).</p></details>
+    <details class="reveal"><summary>The mimic doesn't talk</summary><p>It can only say what it has heard: talk in voice chat during the dive. Voice bits stay in memory and are never saved.</p></details>
+    <details class="reveal"><summary>How do I uninstall?</summary><p>Double-click <code>Uninstall Camera Per Player.bat</code> from the same zip.</p></details>
+  </section>
+
+  <section class="end">
+    <h2 class="reveal">Go get those views.</h2>
+    <p class="lead reveal" style="margin:0 auto 30px">Don't trust anyone who looks like your friend.</p>
+    <a class="btn reveal" href="CameraPerPlayer-v1.4.0.zip" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+      Download v1.4.0
+    </a>
+  </section>
+</main>
+
+<footer>
+  Fan-made mod. Not affiliated with the developers of Content Warning; you need your own copy of the game.
+  Includes <a href="https://github.com/BepInEx/BepInEx">BepInEx</a> (LGPL-2.1) as the mod loader. Built with the help of Claude Code.
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  // flashlight follows the mouse (or your finger)
+  const move = (x, y) => { root.style.setProperty('--x', x + 'px'); root.style.setProperty('--y', y + 'px'); };
+  addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive: true });
+  if (matchMedia('(hover: none)').matches) document.querySelector('.dark').style.background =
+    'radial-gradient(circle 60vmax at 50% 35%, transparent 0, rgba(0,0,0,.4) 60%, rgba(0,0,0,.85) 100%)';
+
+  // film grain
+  const cv = document.querySelector('.grain'), cx = cv.getContext('2d');
+  cv.width = 220; cv.height = 220; cv.style.width = '200%'; cv.style.height = '200%';
+  const img = cx.createImageData(220, 220);
+  const grain = () => {
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    cx.putImageData(img, 0, 0);
+    cv.style.transform = `translate(${Math.random() * 10 - 5}%, ${Math.random() * 10 - 5}%)`;
+  };
+  grain(); if (!reduce) setInterval(grain, 70);
+
+  // REC clock + views ticking up
+  const t0 = Date.now(), clock = document.getElementById('clock');
+  const pad = n => String(n).padStart(2, '0');
+  let views = 1200 + Math.floor(Math.random() * 800);
+  const viewsEl = document.getElementById('views'), watching = document.getElementById('watching');
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : n;
+  setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    clock.textContent = `${pad(s / 3600 | 0)}:${pad(s / 60 % 60 | 0)}:${pad(s % 60)}`;
+    views += Math.floor(Math.random() * 60 + 5 + views * 0.004);
+    viewsEl.textContent = fmt(views);
+    watching.textContent = (180 + Math.floor(Math.random() * 90)) + ' WATCHING';
+  }, 1000);
+
+  // glitchy title
+  const glitches = document.querySelectorAll('.glitch');
+  const glitch = () => {
+    glitches.forEach(g => g.classList.add('go'));
+    setTimeout(() => glitches.forEach(g => g.classList.remove('go')), 90 + Math.random() * 120);
+    setTimeout(glitch, 1800 + Math.random() * 3200);
+  };
+  if (!reduce) setTimeout(glitch, 1200);
+
+  // typed tagline
+  const lines = [
+    'A camera for every player. Infinite film.',
+    'Something down there walks like your friends.',
+    'It talks like them too.',
+    "Don't look away.",
+  ];
+  const typed = document.getElementById('typed'), cur = typed.querySelector('.cur');
+  let li = 0, ci = 0, del = false;
+  const type = () => {
+    const l = lines[li];
+    if (!del) { ci++; if (ci > l.length) { del = true; setTimeout(type, 1800); return; } }
+    else { ci--; if (ci === 0) { del = false; li = (li + 1) % lines.length; } }
+    typed.firstChild && typed.firstChild.nodeType === 3 ? typed.firstChild.textContent = l.slice(0, ci) : typed.insertBefore(document.createTextNode(l.slice(0, ci)), cur);
+    setTimeout(type, del ? 22 : 45 + Math.random() * 40);
+  };
+  if (reduce) typed.insertBefore(document.createTextNode(lines[0]), cur); else type();
+
+  // live comments
+  const names = ['you', 'your friend', 'the host', 'bro'];
+  const said = [
+    'first', 'W mod', 'LOOK BEHIND YOU', "that's NOT your friend", 'why are there two of them',
+    'it walks EXACTLY like him wtf', 'did it just say that in his voice??', 'it froze when you turned around',
+    'the stare... i\'m out', 'THAT SMILE', 'RUN RUN RUN', 'infinite film is crazy', 'everyone gets a camera now??',
+    'the chat is so alive lol', 'i heard something', 'zoom in!!', 'clip that', 'nah i\'m done', 'subscribed',
+    'turn around. please.', 'count the players. COUNT THEM', 'its voice went all deep NOPE', 'this is peak content',
+    'he threw his friend in the extractor LMAO', 'the dots led him right to the bell', 'day 1 viewer', 'i literally screamed',
+    'how is nobody noticing this', 'the mimic is learning...', 'it even crouch spams like him', 'hi mom', 'REPLAY THAT',
+  ];
+  const faces = [':)', ':D', ':O', ':3', ';)', ':P', 'XD', ':|', 'D:', '>:)'];
+  const colors = ['#ffe14d', '#7dff9a', '#7fd6ff', '#ff9ad5', '#ffb36b', '#c9a7ff', '#ff6b6b'];
+  const feed = document.getElementById('feed');
+  const add = () => {
+    const m = document.createElement('div');
+    const text = said[Math.floor(Math.random() * said.length)];
+    const hot = /[A-Z]{4}/.test(text);
+    m.className = 'msg' + (hot ? ' hot' : '');
+    const f = document.createElement('div'); f.className = 'face';
+    f.textContent = faces[Math.floor(Math.random() * faces.length)];
+    f.style.background = colors[Math.floor(Math.random() * colors.length)];
+    const p = document.createElement('p'); p.textContent = Math.random() < .3 ? text.toLowerCase() : text;
+    const s = document.createElement('small'); s.textContent = fmt(Math.floor(Math.random() * (hot ? 9000 : 900)) + 3) + ' \u2665';
+    m.append(f, p, s); feed.append(m);
+    while (feed.children.length > 14) feed.firstChild.remove();
+    setTimeout(add, 500 + Math.random() * 1400);
+  };
+  for (let i = 0; i < 6; i++) add();
+
+  // which one is the fake?
+  const v = [document.getElementById('v1'), document.getElementById('v2')];
+  const warn = document.getElementById('warn');
+  const fake = v[Math.random() < .5 ? 0 : 1];
+  fake.classList.add('fake');
+  fake.querySelector('span').textContent = ':)';
+  fake.addEventListener('mouseenter', () => { fake.querySelector('span').textContent = ':D'; warn.textContent = "IT'S THIS ONE"; });
+  fake.addEventListener('mouseleave', () => { fake.querySelector('span').textContent = ':)'; warn.textContent = 'it looks just like them again...'; });
+  fake.addEventListener('click', () => { fake.classList.toggle('caught'); });
+  v.forEach(el => el !== fake && el.addEventListener('mouseenter', () => { warn.textContent = 'this one is real. probably.'; }));
+  // the fake always turns its head toward you a little too much
+  addEventListener('pointermove', e => {
+    v.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      const k = el === fake ? 46 : 18;
+      el.style.transform = `rotateY(${dx * k}deg) rotateX(${-dy * k}deg)`;
+    });
+  }, { passive: true });
+
+  // look away from the tab and it gets closer
+  let away = 0;
+  const peek = document.querySelector('.peek');
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { away++; return; }
+    if (away > 0) {
+      peek.style.right = Math.min(-40 + away * 30, 60) + 'px';
+      peek.classList.add('on');
+      setTimeout(() => peek.classList.remove('on'), 1700);
+    }
+  });
+
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+})();
+</script>
+</body>
+</html>
