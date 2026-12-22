@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAMERA PER PLAYER // Content Warning mod</title>
-<meta name="description" content="Free Content Warning mod: a camera for every player, infinite film, mimics that copy your friends' voice and movement, livelier chat. Direct download, no ads.">
+<meta name="description" content="Free Content Warning mod: a camera for every player, Still Lifes, mimics that copy your friends, live streaming, an emote wheel and a chaos lever. Direct download, no ads.">
+<meta property="og:image" content="https://natepzzbrt-hash.github.io/camera-per-player/img-mimic.jpg">
 <meta name="theme-color" content="#050505">
+<script>(()=>{let s;try{s=localStorage.getItem("fx")}catch{}if(s?s==="off":matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("calm")})()</script>
 <style>
   :root {
     --bg: #050505;
@@ -64,7 +66,7 @@
   .cross::after { top: 10px; left: 0; height: 2px; width: 22px; }
   @media (max-width: 700px) { .hud .cross, .hud .film { display: none; } .hud { font-size: 11px; } }
 
-  main { position: relative; z-index: 10; }
+  main { position: relative; }
   section { max-width: 1080px; margin: 0 auto; padding: 90px 28px; }
 
   /* ---------- hero ---------- */
@@ -200,10 +202,98 @@
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .7s; }
   .reveal.in { opacity: 1; transform: none; }
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal { opacity: 1; transform: none; }
-  }
+  .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+  .calm .reveal { opacity: 1; transform: none; }
+  html.calm { scroll-behavior: auto; }
+
+  /* ---------- things hiding in the dark: only your flashlight shows them ---------- */
+  .hero { max-width: none; padding-left: max(28px, calc((100vw - 1080px) / 2)); padding-right: max(28px, calc((100vw - 1080px) / 2)); position: relative; overflow: hidden; }
+  .hero > * { position: relative; }
+  .hidden-pic { position: absolute !important; inset: 0; background: url(img-mimic.jpg) center/cover; filter: contrast(1.1) saturate(.9);
+    -webkit-mask-image: radial-gradient(circle 330px at var(--x) var(--hy, 42vh), #000 15%, rgba(0,0,0,.45) 55%, transparent 100%);
+    mask-image: radial-gradient(circle 330px at var(--x) var(--hy, 42vh), #000 15%, rgba(0,0,0,.45) 55%, transparent 100%); }
+  .hidden-pic canvas { width: 100%; height: 100%; display: block; }
+  .hero h1, .typed, .tag, .hero .small { text-shadow: 0 2px 18px #000, 0 0 4px #000; }
+  .hero .typed { color: #c9c4b4; }
+  .chat { background: rgba(10,10,9,.88); }
+  .btn.ghost { background: none; color: var(--yellow); box-shadow: inset 0 0 0 3px var(--yellow); clip-path: none; }
+  .btn.ghost::after { display: none; }
+  .btn.ghost:hover { background: var(--yellow); color: #000; }
+  .fx { position: fixed; z-index: 61; right: 48px; top: 46px; background: rgba(5,5,5,.8); color: var(--ink); border: 1px solid var(--line); font: 600 12px/1 var(--mono); letter-spacing: .14em; padding: 9px 11px; cursor: pointer; }
+  .fx:hover, .fx:focus-visible { background: var(--yellow); color: #000; }
+  .bright { position: relative; z-index: 55; }
+
+  /* ---------- playable tape ---------- */
+  .play { width: min(1240px, 100vw - 40px); margin-left: 50%; transform: translateX(-50%); aspect-ratio: 16/9; background: #1a1204; overflow: hidden; border: 1px solid var(--line); user-select: none; }
+  .play canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; object-fit: cover; }
+  .play canvas:focus-visible { outline: 0; }
+  .play::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px); }
+  .hudx { position: absolute; inset: 0; pointer-events: none; z-index: 2; font: 700 clamp(11px, 1.4vw, 17px)/1.3 var(--mono); letter-spacing: .06em; text-shadow: 0 0 6px #000, 0 1px 3px #000; opacity: 0; }
+  .play.on .hudx { opacity: 1; }
+  .hudx .st { position: absolute; left: 4%; top: 6%; }
+  .hudx .st span { display: block; color: var(--yellow); font-size: 1.25em; }
+  .hudx .rc { position: absolute; right: 4%; bottom: 6%; }
+  .hudx .rc::before { content: "\25CF "; color: #6b2a24; }
+  .play.film .rc::before { color: var(--red); text-shadow: 0 0 12px var(--red); }
+  .hudx .mk { position: absolute; left: 50%; top: 50%; width: 38%; height: 52%; transform: translate(-50%, -50%); opacity: .35; --c: linear-gradient(currentColor, currentColor);
+    background: var(--c) 0 0/26px 2px, var(--c) 0 0/2px 26px, var(--c) 100% 0/26px 2px, var(--c) 100% 0/2px 26px, var(--c) 0 100%/26px 2px, var(--c) 0 100%/2px 26px, var(--c) 100% 100%/26px 2px, var(--c) 100% 100%/2px 26px; background-repeat: no-repeat; }
+  .play.film .mk { opacity: 1; color: var(--yellow); }
+  .hudx .ms { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font-size: 1.25em; }
+  .hudx .fb { position: absolute; left: 25%; right: 25%; top: 62%; text-align: center; font: 900 clamp(20px, 3vw, 38px)/1.1 "Impact", "Arial Black", sans-serif; }
+  .hudx .fb[hidden], .card[hidden] { display: none; }
+  .hudx .fb i, .grabbar i { display: block; height: 14px; margin-top: 10px; background: rgba(0,0,0,.7); border: 1px solid var(--ink); }
+  .hudx .fb b, .grabbar b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--yellow)); }
+  .card { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; padding: clamp(16px, 4vw, 52px); background: linear-gradient(15deg, rgba(5,5,5,.94) 15%, rgba(5,5,5,.2) 75%); }
+  .card h3 { margin: 0; font: 900 clamp(30px, 5.4vw, 72px)/.9 "Impact", "Arial Black", sans-serif; text-transform: uppercase; }
+  .card p { margin: 0; max-width: 46ch; font-size: clamp(14px, 1.5vw, 18px); line-height: 1.45; }
+  .ctl { font: 14px/1.7 var(--mono); color: var(--dim); margin: 18px 0 0; max-width: 860px; }
+  @media (max-width: 700px) { .play { aspect-ratio: 1/1; } }
+
+  /* ---------- found footage of the maps ---------- */
+  .tape { position: relative; overflow: hidden; border: 1px solid var(--line); margin: 0 0 26px; background: #000; aspect-ratio: 16/8.2; width: min(1240px, 100vw - 40px); margin-left: 50%; transform: translateX(-50%); }
+  .tape img, .tape canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tape::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.88)); pointer-events: none; }
+  .tape div { position: absolute; left: clamp(16px, 4vw, 48px); right: clamp(16px, 4vw, 48px); bottom: clamp(16px, 3.4vw, 40px); z-index: 2; }
+  .tape h3 { margin: 0 0 8px; font: 900 clamp(34px, 6.6vw, 88px)/.9 "Impact", "Arial Black", sans-serif; text-transform: uppercase; text-shadow: 0 2px 20px #000; }
+  .tape p { margin: 0; max-width: 52ch; text-shadow: 0 1px 8px #000; }
+  @media (max-width: 700px) { .tape { aspect-ratio: 4/4.4; } }
+
+  /* ---------- fighting back ---------- */
+  .visor.fake.red { animation: shake .08s infinite; }
+  .visor.fake.red .glass { background: #2a0504; } .visor.fake.red .glass span { color: var(--red); text-shadow: 0 0 16px var(--red); }
+  .visor.thrown { transition: transform .8s cubic-bezier(.2,.7,.5,1) !important; animation: none !important; }
+  .visor.thrown .glass { background: #050505 !important; } .visor.thrown .glass span { color: #000 !important; text-shadow: none !important; }
+  .grabbar { max-width: 340px; margin: 10px auto 0; visibility: hidden; } .grabbar.on { visibility: visible; }
+
+  /* ---------- the lever ---------- */
+  .lever { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0; border: 1px solid var(--line); background: #0d0d0c; }
+  .lever .pic { min-height: 440px; background: url(img-lever.jpg) 27% 60%/cover; }
+  .lever .side { padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; gap: 22px; align-items: flex-start; }
+  .lever .side p { margin: 0; color: #c9c4b4; }
+  .lever h2 { font-size: clamp(34px, 4.4vw, 56px); margin: 0; }
+  .pull { display: flex; gap: 22px; align-items: center; }
+  .switch { position: relative; width: 96px; height: 180px; border: 3px solid #3a3a34; background: linear-gradient(#22221e, #111); cursor: pointer; padding: 0; }
+  .switch::before { content: ""; position: absolute; left: 40px; top: 18px; bottom: 18px; width: 12px; background: #000; }
+  .switch span { position: absolute; left: 8px; right: 8px; height: 34px; bottom: 14px; background: var(--red); box-shadow: 0 0 22px rgba(255,59,48,.5); transition: bottom .2s cubic-bezier(.7,0,1,.6); }
+  body.chaos .switch span { bottom: 126px; }
+  .sign { background: var(--yellow); color: #000; font: 900 20px/1 "Impact", "Arial Black", sans-serif; letter-spacing: .04em; padding: 10px 14px; }
+  body.chaos { --yellow: #ff5a3c; }
+  body.chaos main { animation: rage .09s steps(2) 8; }
+  @keyframes rage { 50% { transform: translate(6px, -5px); } }
+  .crawl { position: fixed; left: 0; top: 0; z-index: 48; width: 92px; pointer-events: none; }
+  @media (max-width: 800px) { .lever { grid-template-columns: 1fr; } .lever .pic { min-height: 300px; } }
+
+  /* ---------- emote wheel ---------- */
+  .emotes { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+  @media (max-width: 800px) { .emotes { grid-template-columns: 1fr; } }
+  .wheel { position: relative; width: min(400px, 100%); aspect-ratio: 1; margin: auto; }
+  .wheel button { position: absolute; width: 20%; aspect-ratio: 1; translate: -50% -50%; background: rgba(12,12,10,.85); border: 2px solid var(--ink); border-radius: 8px; color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: scale .14s, background .14s, color .14s; }
+  .wheel button:hover, .wheel button:focus-visible { scale: 1.25; background: var(--yellow); color: #000; border-color: var(--yellow); }
+  .wheel button svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mid { position: absolute; inset: 31%; display: grid; place-content: center; justify-items: center; text-align: center; font: 700 15px/1.2 var(--mono); }
+  .guy { width: 92px; height: 92px; overflow: visible; transform-origin: 50% 90%; }
+  .guy.clap { animation: g1 .18s 7 alternate; } .guy.spin { animation: g2 .8s 2 linear; } .guy.flip { animation: g3 .9s ease-in-out; } .guy.worm { animation: g4 .4s 4 alternate ease-in-out; } .guy.bounce { animation: g5 .28s 6 alternate ease-out; } .guy.flat { animation: g6 1.4s; }
+  @keyframes g1 { to { transform: scaleX(.82); } } @keyframes g2 { to { transform: rotateY(360deg); } } @keyframes g3 { 50% { transform: translateY(-46px) rotate(-200deg); } to { transform: rotate(-360deg); } } @keyframes g4 { from { transform: rotate(80deg); } to { transform: rotate(100deg) translateY(-10px); } } @keyframes g5 { to { transform: translateY(-22px) rotate(9deg); } } @keyframes g6 { 25%, 80% { transform: rotate(-90deg); } }
 </style>
 </head>
 <body>
@@ -224,16 +314,18 @@
 <div class="peek" aria-hidden="true"><div class="glass"><span>:D</span></div></div>
 
 <main>
-  <section class="hero">
+  <section class="hero" data-chat="hero">
+    <div class="hidden-pic" aria-hidden="true"><canvas id="gl"></canvas></div>
     <div>
-      <div class="tag">CONTENT WARNING MOD &nbsp;//&nbsp; <em>V1.4.0</em></div>
+      <div class="tag">CONTENT WARNING MOD &nbsp;//&nbsp; <em>V1.5.0</em></div>
       <h1><span class="glitch" data-t="CAMERA">CAMERA</span><br><span class="glitch y" data-t="PER PLAYER">PER PLAYER</span></h1>
       <div class="typed" id="typed"><span class="cur"></span></div>
       <div class="dl">
-        <a class="btn" href="CameraPerPlayer-v1.4.0.zip" download>
+        <a class="btn" href="CameraPerPlayer-v1.5.0.zip" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
           Download
         </a>
+        <a class="btn ghost" href="#game">Play it here</a>
         <div class="small"><b>FREE</b> &middot; NO ADS &middot; WINDOWS<br>0.7 MB &middot; ZIP + 1-CLICK INSTALLER</div>
       </div>
     </div>
@@ -243,23 +335,48 @@
     </aside>
   </section>
 
-  <section>
+  <section id="game" data-chat="game">
+    <div class="kicker reveal">// PLAY THE TAPE</div>
+    <h2 class="reveal">Get lost right now</h2>
+    <p class="lead reveal">A pocket-sized dive in your browser. Film the Still Lifes until you have 3,000 views, then find the diving bell. Some of them move when you aren't looking.</p>
+    <div class="play bright" id="play">
+      <canvas id="bk" tabindex="0" aria-label="Playable dive mini game"></canvas>
+      <div class="hudx" aria-hidden="true">
+        <div class="st"><span id="bkv">0 / 3,000 VIEWS</span><div id="bkt">FILM THE STILL LIFES</div></div>
+        <div class="rc">REC</div><div class="mk"></div><div class="ms" id="bkm"></div>
+        <div class="fb" id="bkb" hidden>SPAM SPACE OR CLICK<i><b id="bkf"></b></i></div>
+      </div>
+      <div class="card" id="bkc"><h3 id="bkh">Don't look away</h3><p id="bkp">This one has sound.</p><button class="btn" id="bkgo" type="button">Go in</button></div>
+    </div>
+    <p class="ctl">WASD or arrows to walk, mouse to look, Shift to run, M to mute, Esc to leave. On a phone, drag on the left to walk and on the right to look.</p>
+  </section>
+
+  <section data-chat="stills">
+    <div class="kicker reveal">// STILL LIFES</div>
+    <h2 class="reveal">That's not a statue</h2>
+    <p class="lead reveal">Frozen, slightly wrong copies of your crew and of monsters now stand around in the Factory, the Mines and the Harbour. They turn to face you when you aren't looking. Some wake up.</p>
+    <div class="tape bright" data-chat="harbour"><img src="img-harbour.jpg" alt="A pale green, stretched diver with a black face standing in a corner of the Harbour" loading="lazy"><div><h3>It has your suit on</h3><p>It just has too much arm. Walk past too close, or stare too long, and it comes after you.</p></div></div>
+    <div class="tape bright" data-chat="mines"><img src="img-mines.jpg" alt="A diver with crosses for eyes standing beside a beam in the Mines, seen on the camera screen too" loading="lazy"><div><h3>Film it anyway</h3><p>Chat knows exactly what it's looking at, and pays more if it moves.</p></div></div>
+    <div class="tape bright" data-chat="factory"><img src="img-factory.jpg" alt="A monster made of hands, frozen mid-reach in the Factory" loading="lazy"><div><h3>Monsters get copied too</h3><p>Every other one is a monster, frozen with its joints bent the wrong way.</p></div></div>
+  </section>
+
+  <section data-chat="rest">
     <div class="kicker reveal">// FOOTAGE</div>
     <h2 class="reveal">What's on the tape</h2>
     <p class="lead reveal">Everything your crew gets the second you install it.</p>
     <div class="clips">
-      <div class="clip reveal"><div class="no">CLIP 01 <i>&#9679;</i></div><div class="ico">&#127909;</div><h3>A camera for everyone</h3><p>One camera per player, every day, with infinite film.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 02 <i>&#9679;</i></div><div class="ico">&#129761;</div><h3>Built to survive</h3><p>Infinite oxygen, stamina and flashlight. You take half damage.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 03 <i>&#9679;</i></div><div class="ico">&#128274;</div><h3>Keep your camera</h3><p>Die, and the camera stays in your inventory.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 04 <i>&#9679;</i></div><div class="ico">&#9904;</div><h3>Dead body memories</h3><p>Throw a fallen friend into the extractor and get their whole dive, from their eyes.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 05 <i>&#9679;</i></div><div class="ico">&#9889;</div><h3>Fast extraction</h3><p>Videos come out way sooner, and sending adapts to bad wifi.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 06 <i>&#9679;</i></div><div class="ico">&#128172;</div><h3>A chat that's alive</h3><p>Way more viewers, reacting to every scare and roasting you by name.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 01 <i>&#9679;</i></div><div class="ico">&#127909;</div><h3>A camera for everyone</h3><p>One camera per player, every day, with infinite film. Die, and yours stays with you.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 02 <i>&#9679;</i></div><div class="ico">&#128225;</div><h3>Go live</h3><p>Buy the dish behind the house for 1,000 Meta Coins, hold a camera, press L. Chat watches, sets dares and pays up.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 03 <i>&#9679;</i></div><div class="ico">&#9904;</div><h3>Carry the body home</h3><p>Grab a dead friend anywhere and carry them. The slot shows their face.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 04 <i>&#9679;</i></div><div class="ico">&#128065;</div><h3>Their last dive</h3><p>Throw them in the extractor and watch the dive from their eyes, up to the moment they died.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 05 <i>&#9679;</i></div><div class="ico">&#129761;</div><h3>Built to survive</h3><p>Infinite oxygen, stamina and flashlight. You take half damage.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 06 <i>&#9679;</i></div><div class="ico">&#128172;</div><h3>A chat that's alive</h3><p>More viewers, reacting to every scare, every Still Life and every mimic.</p><div class="bar"></div></div>
       <div class="clip reveal"><div class="no">CLIP 07 <i>&#9679;</i></div><div class="ico">&#128205;</div><h3>Find the bell</h3><p>Press B and a trail of glowing dots leads you back to the diving bell.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 08 <i>&#9679;</i></div><div class="ico">&#128225;</div><h3>Stays connected</h3><p>Rides out weak wifi, and tells you why if you get dropped.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 08 <i>&#9679;</i></div><div class="ico">&#9889;</div><h3>Kinder to bad wifi</h3><p>Videos extract sooner, short dropouts don't kick you, and the menu says why if you do get dropped.</p><div class="bar"></div></div>
     </div>
   </section>
 
-  <section class="mimic">
+  <section class="mimic" data-chat="mimic">
     <div class="mimic-wrap">
       <div>
         <div class="kicker reveal" style="color:var(--red)">// WARNING</div>
@@ -269,7 +386,9 @@
           <li class="reveal"><span class="n">01</span><div><b>It moves like them</b><span>It learns how each player walks, strafes, crouch-spams, jumps and looks around, and copies it.</span></div></li>
           <li class="reveal"><span class="n">02</span><div><b>It talks like them</b><span>It replays things your friends actually said in voice chat. Yours too.</span></div></li>
           <li class="reveal"><span class="n">03</span><div><b>Don't look away</b><span>It creeps up when you turn your back, and freezes, staring, when you turn around.</span></div></li>
-          <li class="reveal"><span class="n">04</span><div><b>Then it smiles</b><span>When nobody's watching, its face goes red, its voice goes wrong, and it reaches for you.</span></div></li>
+          <li class="reveal"><span class="n">04</span><div><b>Then it smiles</b><span>Its face goes red, its voice goes wrong, and it runs you down.</span></div></li>
+          <li class="reveal"><span class="n">05</span><div><b>Spam jump to break free</b><span>It gets thrown back, its face shuts off and it lies there limp. Run.</span></div></li>
+          <li class="reveal"><span class="n">06</span><div><b>Check its hands</b><span>It only holds a fake of something your friend really has.</span></div></li>
         </ul>
       </div>
       <div class="reveal">
@@ -277,12 +396,34 @@
           <div class="visor" id="v1"><div class="glass"><span>:)</span></div><div class="lab">FRIEND</div></div>
           <div class="visor" id="v2"><div class="glass"><span>:)</span></div><div class="lab">FRIEND</div></div>
         </div>
-        <div class="warn" id="warn">hover to find the fake</div>
+        <div class="warn" id="warn">hover to find the fake, then click it</div>
+        <div class="grabbar" id="grabbar"><i><b id="grabfill"></b></i></div>
       </div>
     </div>
   </section>
 
-  <section id="install">
+  <section data-chat="lever">
+    <div class="lever bright">
+      <div class="pic" role="img" aria-label="The chaos lever behind the house, arcing with electricity"></div>
+      <div class="side">
+        <div class="kicker" style="color:var(--red)">// DO NOT TOUCH</div>
+        <h2>There's a lever behind the house</h2>
+        <p id="leverp">Pull it and more monsters come down with you, with surprises all dive. It's capped so your game keeps running.</p>
+        <div class="pull"><button class="switch" id="switch" type="button" aria-pressed="false" aria-label="Chaos lever"><span></span></button><span class="sign">DO NOT PULL</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="emotes" data-chat="wheel">
+    <div>
+      <div class="kicker reveal">// MORALE</div>
+      <h2 class="reveal">Emote wheel</h2>
+      <p class="lead reveal" style="margin:0">Hold your emote key, point at one, let go. A quick tap repeats your last one. It sits on your helmet HUD like the rest of the game, and your friends see it.</p>
+    </div>
+    <div class="wheel" id="wheel"><div class="mid"><svg class="guy" id="guy" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="20" cy="8" r="5.5"/><path d="M20 14v12M20 17l-9 6M20 17l9 6M20 26l-6 11M20 26l6 11"/></svg><span id="ename">PICK ONE</span></div></div>
+  </section>
+
+  <section id="install" data-chat="install">
     <div class="kicker reveal">// SETUP</div>
     <h2 class="reveal">Install in 30 seconds</h2>
     <div class="term reveal">
@@ -294,9 +435,10 @@
         <li>Launch the game from Steam. That's it.</li>
       </ol>
     </div>
-    <p class="note reveal">Everyone in the lobby needs it. Installing over an old version is fine. If Windows says "Windows protected your PC", click <b>More info</b> &rarr; <b>Run anyway</b>.</p>
+    <p class="note reveal">Everyone in the lobby needs v1.5.0. Installing over an old version is fine. If Windows says "Windows protected your PC", click <b>More info</b> &rarr; <b>Run anyway</b>.</p>
     <div class="keys reveal">
       <div class="key"><kbd>B</kbd><span>Path to the diving bell</span></div>
+      <div class="key"><kbd>L</kbd><span>Go live (needs the dish)</span></div>
       <div class="key"><kbd>F9</kbd><span>Host, underground: spawn a mimic now</span></div>
     </div>
   </section>
@@ -313,9 +455,9 @@
   <section class="end">
     <h2 class="reveal">Go get those views.</h2>
     <p class="lead reveal" style="margin:0 auto 30px">Don't trust anyone who looks like your friend.</p>
-    <a class="btn reveal" href="CameraPerPlayer-v1.4.0.zip" download>
+    <a class="btn reveal" href="CameraPerPlayer-v1.5.0.zip" download>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
-      Download v1.4.0
+      Download v1.5.0
     </a>
   </section>
 </main>
@@ -324,14 +466,19 @@
   Fan-made mod. Not affiliated with the developers of Content Warning; you need your own copy of the game.
   Includes <a href="https://github.com/BepInEx/BepInEx">BepInEx</a> (LGPL-2.1) as the mod loader. Built with the help of Claude Code.
 </footer>
+<button class="fx" id="fx" type="button"></button>
+<script src="dive.js" defer></script>
 
 <script>
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = document.documentElement.classList.contains('calm');
+  const fx = document.getElementById('fx');
+  fx.textContent = reduce ? 'TURN EFFECTS ON' : 'FX ON';
+  fx.onclick = () => { try { localStorage.setItem('fx', reduce ? 'on' : 'off'); } catch {} location.reload(); };
   const root = document.documentElement;
 
   // flashlight follows the mouse (or your finger)
-  const move = (x, y) => { root.style.setProperty('--x', x + 'px'); root.style.setProperty('--y', y + 'px'); };
+  const move = (x, y) => { root.style.setProperty('--x', x + 'px'); root.style.setProperty('--y', y + 'px'); root.style.setProperty('--hy', (y + scrollY) + 'px'); };
   addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive: true });
   if (matchMedia('(hover: none)').matches) document.querySelector('.dark').style.background =
     'radial-gradient(circle 60vmax at 50% 35%, transparent 0, rgba(0,0,0,.4) 60%, rgba(0,0,0,.85) 100%)';
@@ -392,7 +539,7 @@
   // live comments
   const names = ['you', 'your friend', 'the host', 'bro'];
   const said = [
-    'first', 'W mod', 'LOOK BEHIND YOU', "that's NOT your friend", 'why are there two of them',
+    'W mod', 'is that a STILL LIFE', 'that spider is not breathing', 'who pulled the lever', 'PULL THE LEVER', 'the statue blinked', 'he is dancing next to it', 'dare: stand still for 12 seconds', 'its holding a FAKE camera', 'LOOK BEHIND YOU', "that's NOT your friend", 'why are there two of them',
     'it walks EXACTLY like him wtf', 'did it just say that in his voice??', 'it froze when you turned around',
     'the stare... i\'m out', 'THAT SMILE', 'RUN RUN RUN', 'infinite film is crazy', 'everyone gets a camera now??',
     'the chat is so alive lol', 'i heard something', 'zoom in!!', 'clip that', 'nah i\'m done', 'subscribed',
@@ -403,9 +550,9 @@
   const faces = [':)', ':D', ':O', ':3', ';)', ':P', 'XD', ':|', 'D:', '>:)'];
   const colors = ['#ffe14d', '#7dff9a', '#7fd6ff', '#ff9ad5', '#ffb36b', '#c9a7ff', '#ff6b6b'];
   const feed = document.getElementById('feed');
-  const add = () => {
+  const add = (forced) => {
     const m = document.createElement('div');
-    const text = said[Math.floor(Math.random() * said.length)];
+    const text = typeof forced === 'string' ? forced : said[Math.floor(Math.random() * said.length)];
     const hot = /[A-Z]{4}/.test(text);
     m.className = 'msg' + (hot ? ' hot' : '');
     const f = document.createElement('div'); f.className = 'face';
@@ -415,9 +562,10 @@
     const s = document.createElement('small'); s.textContent = fmt(Math.floor(Math.random() * (hot ? 9000 : 900)) + 3) + ' \u2665';
     m.append(f, p, s); feed.append(m);
     while (feed.children.length > 14) feed.firstChild.remove();
-    setTimeout(add, 500 + Math.random() * 1400);
+    if (typeof forced !== 'string') setTimeout(add, 500 + Math.random() * 1400);
   };
-  for (let i = 0; i < 6; i++) add();
+  for (let i = 0; i < 4; i++) add('first'.repeat(i === 0) || said[i * 5]);
+  add(); add();
 
   // which one is the fake?
   const v = [document.getElementById('v1'), document.getElementById('v2')];
@@ -425,17 +573,32 @@
   const fake = v[Math.random() < .5 ? 0 : 1];
   fake.classList.add('fake');
   fake.querySelector('span').textContent = ':)';
-  fake.addEventListener('mouseenter', () => { fake.querySelector('span').textContent = ':D'; warn.textContent = "IT'S THIS ONE"; });
-  fake.addEventListener('mouseleave', () => { fake.querySelector('span').textContent = ':)'; warn.textContent = 'it looks just like them again...'; });
-  fake.addEventListener('click', () => { fake.classList.toggle('caught'); });
+  fake.addEventListener('mouseenter', () => { if (held || flung) return; fake.querySelector('span').textContent = ':D'; warn.textContent = "IT'S THIS ONE"; });
+  fake.addEventListener('mouseleave', () => { if (held || flung) return; fake.querySelector('span').textContent = ':)'; warn.textContent = 'it looks just like them again...'; });
+  // click it and it grabs you: keep clicking to throw it off
+  const gb = document.getElementById('grabbar'), gf = document.getElementById('grabfill');
+  let hold = 0, held = false, flung = false;
+  setInterval(() => { if (held) { hold = Math.max(0, hold - .008); gf.style.width = hold * 100 + '%'; } }, 50);
+  const mouth = t => { fake.querySelector('span').textContent = t; };
+  fake.addEventListener('click', () => {
+    if (flung) return;
+    if (!held) { held = true; hold = .05; fake.classList.add('red'); gb.classList.add('on'); mouth('>:D'); warn.textContent = 'IT GOT YOU. SPAM CLICK'; return; }
+    hold += 1 / 12;
+    if (hold < 1) return;
+    held = false; flung = true; fake.classList.remove('red', 'caught'); fake.classList.add('thrown'); gf.style.width = '100%';
+    fake.style.transform = `translate(${fake === v[0] ? -190 : 190}px, 150px) rotate(${fake === v[0] ? -118 : 118}deg)`;
+    warn.textContent = 'IT WENT LIMP. RUN'; add('HE GOT AWAY LMAO');
+    setTimeout(() => { flung = false; fake.classList.remove('thrown'); fake.style.transform = ''; gb.classList.remove('on'); mouth(':)'); warn.textContent = 'it got back up.'; }, 4500);
+  });
   v.forEach(el => el !== fake && el.addEventListener('mouseenter', () => { warn.textContent = 'this one is real. probably.'; }));
   // the fake always turns its head toward you a little too much
   addEventListener('pointermove', e => {
     v.forEach((el, i) => {
+      if (el === fake && flung) return;
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-      const k = el === fake ? 46 : 18;
-      el.style.transform = `rotateY(${dx * k}deg) rotateX(${-dy * k}deg)`;
+      const k = el === fake ? 46 : 18, lim = t => Math.max(-.6, Math.min(.6, t));
+      el.style.transform = `rotateY(${lim(dx) * k}deg) rotateX(${-lim(dy) * k}deg)`;
     });
   }, { passive: true });
 
@@ -449,6 +612,100 @@
       peek.classList.add('on');
       setTimeout(() => peek.classList.remove('on'), 1700);
     }
+  });
+
+  // photos through a wet, failing camera
+  const film = (cv, src) => {
+    const gl = !reduce && cv.getContext('webgl', { antialias: false });
+    if (!gl) { cv.remove(); return; }
+    cv.addEventListener('webglcontextlost', () => cv.remove());
+    const fs = `precision mediump float;uniform sampler2D t;uniform vec2 r,m;uniform float T,h;
+    float n(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
+    void main(){vec2 u=gl_FragCoord.xy/r;u.y=1.-u.y;float a=r.x/r.y,b=16./9.;vec2 c=u;
+    if(a>b)c.y=(u.y-.5)*b/a+.5;else c.x=(u.x-.5)*a/b+.5;
+    vec2 d=u-m;d.x*=a;float l=length(d);
+    c+=vec2(sin(c.y*22.+T*1.3),cos(c.x*19.+T*1.1))*.0016;
+    c+=normalize(d+.0001)*sin(l*46.-T*7.)*.006*exp(-l*6.)*h;c=(c-.5)*(.98-.01*sin(T*.4))+.5;
+    float k=step(.965,n(vec2(floor(T*5.),3.)));float y=n(vec2(floor(u.y*26.),floor(T*18.)));
+    c.x+=k*step(.72,y)*(y-.8)*.22;float s=.0012+.007*k+.003*l*l;
+    vec3 o=vec3(texture2D(t,c+vec2(s,0)).r,texture2D(t,c).g,texture2D(t,c-vec2(s,0)).b);
+    o*=mix(.5,1.3,smoothstep(.75,.02,l));o+=(n(u*r+T)-.5)*.07;gl_FragColor=vec4(o,1.);}`;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { cv.remove(); return; }
+    gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    const U = k => gl.getUniformLocation(p, k), ur = U('r'), um = U('m'), uT = U('T'), uh = U('h');
+    let m = [.5, .45], to = [.5, .45], push = 0, seen = false, ready = false;
+    addEventListener('pointermove', e => { if (!seen) return; const q = cv.getBoundingClientRect(); to = [(e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height]; push = 1; }, { passive: true });
+    const size = () => { const q = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.max(1, cv.clientWidth * q); cv.height = Math.max(1, cv.clientHeight * q); gl.viewport(0, 0, cv.width, cv.height); };
+    const draw = now => {
+      if (!seen || !ready || !cv.isConnected) return;
+      m = m.map((x, i) => x + (to[i] - x) * .08); push *= .985;
+      gl.uniform2f(ur, cv.width, cv.height); gl.uniform2f(um, m[0], m[1]); gl.uniform1f(uT, now / 1000 % 1000); gl.uniform1f(uh, push);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(draw);
+    };
+    new IntersectionObserver(e => { const was = seen; seen = e[0].isIntersecting; if (seen && !was) requestAnimationFrame(draw); }).observe(cv);
+    const im = new Image();
+    im.onload = () => {
+      try { gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); } catch { cv.remove(); return; }
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      ready = true; size(); addEventListener('resize', size); requestAnimationFrame(draw);
+    };
+    im.src = src;
+  };
+  film(document.getElementById('gl'), 'img-mimic.jpg');
+  if (!reduce) document.querySelectorAll('.tape img').forEach(im => new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); const c = document.createElement('canvas'); im.after(c); film(c, im.getAttribute('src')); }, { rootMargin: '300px' }).observe(im));
+
+  // the lever: things crawl out and follow your mouse
+  let bugs = [], raf = 0, lt = 0, mx = innerWidth / 2, my = innerHeight / 2;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  const monster = () => {
+    const s = document.createElement('div'); s.className = 'crawl'; s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 100 70" fill="none" stroke="#2b2723" stroke-width="5" stroke-linecap="round"><path d="M40 36L18 14 6 40M40 40L16 32 4 62M42 44L24 50 18 68M60 36L82 14 94 40M60 40L84 32 96 62M58 44L76 50 82 68"/><ellipse cx="50" cy="40" rx="17" ry="14" fill="#171411"/><circle cx="44" cy="34" r="3.4" fill="#ff3b30" stroke="none"/><circle cx="56" cy="34" r="3.4" fill="#ff3b30" stroke="none"/></svg>';
+    document.body.append(s);
+    return { s, x: Math.random() * innerWidth, y: innerHeight + 60, a: -Math.PI / 2, v: 80 + Math.random() * 120, k: .6 + Math.random() * .9 };
+  };
+  const crawl = now => {
+    const dt = Math.min(.05, (now - lt) / 1000); lt = now;
+    bugs.forEach((b, i) => {
+      let d = Math.atan2(my - b.y, mx - b.x) + Math.sin(now / 700 + i * 2) * 1.1 - b.a; d = Math.atan2(Math.sin(d), Math.cos(d)); b.a += d * dt * 2.2;
+      if (Math.hypot(mx - b.x, my - b.y) > 80) { b.x += Math.cos(b.a) * b.v * dt; b.y += Math.sin(b.a) * b.v * dt; }
+      b.s.style.transform = `translate(${b.x - 46}px,${b.y - 32}px) rotate(${b.a + Math.PI / 2 + Math.sin(now / 60 + i) * .08}rad) scale(${b.k})`;
+    });
+    raf = bugs.length ? requestAnimationFrame(crawl) : 0;
+  };
+  const sw = document.getElementById('switch'), lp = document.getElementById('leverp'), calmText = lp.textContent;
+  sw.onclick = () => {
+    const on = document.body.classList.toggle('chaos'); sw.setAttribute('aria-pressed', on);
+    lp.textContent = on ? "The sign was right there. The Still Lifes in the game above are all awake now, too. Pull it again to calm things down." : calmText;
+    bugs.forEach(b => b.s.remove()); bugs = [];
+    add(on ? 'WHAT DID YOU DO' : 'ok good. never again');
+    if (on && !reduce) { bugs = Array.from({ length: 9 }, monster); lt = performance.now(); if (!raf) raf = requestAnimationFrame(crawl); }
+  };
+
+  // emote wheel
+  const wheel = document.getElementById('wheel'), guy = document.getElementById('guy'), ename = document.getElementById('ename');
+  const em = [
+    ['Applause', 'clap', '<path d="M7 13l5-7 3 2-2 5 4 1-6 7H7zM17 5l1-2M20 8l2-1"/>'],
+    ['Dance', 'bounce', '<circle cx="10" cy="5" r="2.5"/><path d="M10 8v6l-4 6M10 14l4 6M5 11l5-1 5-3M19 4v7m0-7l3 1"/>'],
+    ['Spin', 'spin', '<path d="M20 12a8 8 0 1 1-3-6.2M17 2v4h-4"/>'],
+    ['Backflip', 'flip', '<path d="M4 18a9 9 0 0 1 16-7M20 5v6h-6"/><circle cx="8" cy="19" r="2"/>'],
+    ['Lie down', 'flat', '<circle cx="5" cy="14" r="2.5"/><path d="M8 15h13M12 15l3-5M3 20h19"/>'],
+    ['Worm', 'worm', '<path d="M3 16c3-9 6-9 8 0s6 9 10-4"/><circle cx="21" cy="9" r="1.6"/>'],
+    ['Silly face', 'bounce', '<circle cx="12" cy="12" r="9"/><path d="M8.5 9v.5M15.5 9v.5M8 14h8M13 14v3.5h2.5V14"/>'],
+  ];
+  em.forEach(([n, c, d], i) => {
+    const b = document.createElement('button'), a = i / em.length * Math.PI * 2;
+    b.type = 'button'; b.setAttribute('aria-label', n); b.innerHTML = `<svg viewBox="0 0 24 24">${d}</svg>`;
+    b.style.left = 50 + Math.sin(a) * 39 + '%'; b.style.top = 50 - Math.cos(a) * 39 + '%';
+    b.onpointerenter = b.onfocus = () => { ename.textContent = n.toUpperCase(); };
+    b.onclick = () => { ename.textContent = n.toUpperCase(); guy.setAttribute('class', 'guy'); void guy.getBoundingClientRect(); guy.classList.add(c); };
+    wheel.append(b);
   });
 
   // reveal on scroll
