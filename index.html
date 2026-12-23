@@ -7,7 +7,6 @@
 <meta name="description" content="Free Content Warning mod: a camera for every player, Still Lifes, mimics that copy your friends, live streaming, an emote wheel and a chaos lever. Direct download, no ads.">
 <meta property="og:image" content="https://natepzzbrt-hash.github.io/camera-per-player/img-mimic.jpg">
 <meta name="theme-color" content="#050505">
-<script>(()=>{let s;try{s=localStorage.getItem("fx")}catch{}if(s?s==="off":matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("calm")})()</script>
 <style>
   :root {
     --bg: #050505;
@@ -202,9 +201,6 @@
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s, transform .7s; }
   .reveal.in { opacity: 1; transform: none; }
 
-  .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
-  .calm .reveal { opacity: 1; transform: none; }
-  html.calm { scroll-behavior: auto; }
 
   /* ---------- things hiding in the dark: only your flashlight shows them ---------- */
   .hero { max-width: none; padding-left: max(28px, calc((100vw - 1080px) / 2)); padding-right: max(28px, calc((100vw - 1080px) / 2)); position: relative; overflow: hidden; }
@@ -219,8 +215,6 @@
   .btn.ghost { background: none; color: var(--yellow); box-shadow: inset 0 0 0 3px var(--yellow); clip-path: none; }
   .btn.ghost::after { display: none; }
   .btn.ghost:hover { background: var(--yellow); color: #000; }
-  .fx { position: fixed; z-index: 61; right: 48px; top: 46px; background: rgba(5,5,5,.8); color: var(--ink); border: 1px solid var(--line); font: 600 12px/1 var(--mono); letter-spacing: .14em; padding: 9px 11px; cursor: pointer; }
-  .fx:hover, .fx:focus-visible { background: var(--yellow); color: #000; }
   .bright { position: relative; z-index: 55; }
 
   /* ---------- playable tape ---------- */
@@ -317,11 +311,11 @@
   <section class="hero" data-chat="hero">
     <div class="hidden-pic" aria-hidden="true"><canvas id="gl"></canvas></div>
     <div>
-      <div class="tag">CONTENT WARNING MOD &nbsp;//&nbsp; <em>V1.5.0</em></div>
+      <div class="tag">CONTENT WARNING MOD &nbsp;//&nbsp; <em>V1.6.0</em></div>
       <h1><span class="glitch" data-t="CAMERA">CAMERA</span><br><span class="glitch y" data-t="PER PLAYER">PER PLAYER</span></h1>
       <div class="typed" id="typed"><span class="cur"></span></div>
       <div class="dl">
-        <a class="btn" href="CameraPerPlayer-v1.5.0.zip" download>
+        <a class="btn" href="CameraPerPlayer-v1.6.0.zip" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
           Download
         </a>
@@ -366,13 +360,13 @@
     <p class="lead reveal">Everything your crew gets the second you install it.</p>
     <div class="clips">
       <div class="clip reveal"><div class="no">CLIP 01 <i>&#9679;</i></div><div class="ico">&#127909;</div><h3>A camera for everyone</h3><p>One camera per player, every day, with infinite film. Die, and yours stays with you.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 02 <i>&#9679;</i></div><div class="ico">&#128225;</div><h3>Go live</h3><p>Buy the dish behind the house for 1,000 Meta Coins, hold a camera, press L. Chat watches, sets dares and pays up.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 02 <i>&#9679;</i></div><div class="ico">&#128225;</div><h3>Go live</h3><p>Buy the dish behind the house with $300 of the crew's money, hold a camera, press L. Chat watches, sets dares and pays up.</p><div class="bar"></div></div>
       <div class="clip reveal"><div class="no">CLIP 03 <i>&#9679;</i></div><div class="ico">&#9904;</div><h3>Carry the body home</h3><p>Grab a dead friend anywhere and carry them. The slot shows their face.</p><div class="bar"></div></div>
       <div class="clip reveal"><div class="no">CLIP 04 <i>&#9679;</i></div><div class="ico">&#128065;</div><h3>Their last dive</h3><p>Throw them in the extractor and watch the dive from their eyes, up to the moment they died.</p><div class="bar"></div></div>
       <div class="clip reveal"><div class="no">CLIP 05 <i>&#9679;</i></div><div class="ico">&#129761;</div><h3>Built to survive</h3><p>Infinite oxygen, stamina and flashlight. You take half damage.</p><div class="bar"></div></div>
       <div class="clip reveal"><div class="no">CLIP 06 <i>&#9679;</i></div><div class="ico">&#128172;</div><h3>A chat that's alive</h3><p>More viewers, reacting to every scare, every Still Life and every mimic.</p><div class="bar"></div></div>
       <div class="clip reveal"><div class="no">CLIP 07 <i>&#9679;</i></div><div class="ico">&#128205;</div><h3>Find the bell</h3><p>Press B and a trail of glowing dots leads you back to the diving bell.</p><div class="bar"></div></div>
-      <div class="clip reveal"><div class="no">CLIP 08 <i>&#9679;</i></div><div class="ico">&#9889;</div><h3>Kinder to bad wifi</h3><p>Videos extract sooner, short dropouts don't kick you, and the menu says why if you do get dropped.</p><div class="bar"></div></div>
+      <div class="clip reveal"><div class="no">CLIP 08 <i>&#9679;</i></div><div class="ico">&#9889;</div><h3>Drop out, drop back in</h3><p>Wifi died mid-dive? Hit REJOIN LAST GAME in the main menu and you're back where you were standing.</p><div class="bar"></div></div>
     </div>
   </section>
 
@@ -435,7 +429,7 @@
         <li>Launch the game from Steam. That's it.</li>
       </ol>
     </div>
-    <p class="note reveal">Everyone in the lobby needs v1.5.0. Installing over an old version is fine. If Windows says "Windows protected your PC", click <b>More info</b> &rarr; <b>Run anyway</b>.</p>
+    <p class="note reveal">Everyone in the lobby needs v1.6.0. Installing over an old version is fine. If Windows says "Windows protected your PC", click <b>More info</b> &rarr; <b>Run anyway</b>.</p>
     <div class="keys reveal">
       <div class="key"><kbd>B</kbd><span>Path to the diving bell</span></div>
       <div class="key"><kbd>L</kbd><span>Go live (needs the dish)</span></div>
@@ -448,6 +442,7 @@
     <h2 class="reveal">Something wrong?</h2>
     <details class="reveal"><summary>The installer can't find the game</summary><p>Make sure Content Warning is installed through Steam and has been started once. If copying fails, right-click the .bat &rarr; <b>Run as administrator</b>.</p></details>
     <details class="reveal"><summary>Someone keeps disconnecting while videos send</summary><p>In the game folder open <code>BepInEx\config\local.cameraperplayer.cfg</code> and set <code>ClipSendFastestInterval = 0.2</code> (normal game speed).</p></details>
+    <details class="reveal"><summary>My friend got disconnected. How do they get back in?</summary><p>Their main menu shows <b>REJOIN LAST GAME</b> for an hour; typing the room code works too. They come back where they stood with the same health, or at the diving bell if you've changed maps since. If they were dead, they come back dead. The host has to stay in the game.</p></details>
     <details class="reveal"><summary>The mimic doesn't talk</summary><p>It can only say what it has heard: talk in voice chat during the dive. Voice bits stay in memory and are never saved.</p></details>
     <details class="reveal"><summary>How do I uninstall?</summary><p>Double-click <code>Uninstall Camera Per Player.bat</code> from the same zip.</p></details>
   </section>
@@ -455,9 +450,9 @@
   <section class="end">
     <h2 class="reveal">Go get those views.</h2>
     <p class="lead reveal" style="margin:0 auto 30px">Don't trust anyone who looks like your friend.</p>
-    <a class="btn reveal" href="CameraPerPlayer-v1.5.0.zip" download>
+    <a class="btn reveal" href="CameraPerPlayer-v1.6.0.zip" download>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
-      Download v1.5.0
+      Download v1.6.0
     </a>
   </section>
 </main>
@@ -466,15 +461,10 @@
   Fan-made mod. Not affiliated with the developers of Content Warning; you need your own copy of the game.
   Includes <a href="https://github.com/BepInEx/BepInEx">BepInEx</a> (LGPL-2.1) as the mod loader. Built with the help of Claude Code.
 </footer>
-<button class="fx" id="fx" type="button"></button>
 <script src="dive.js" defer></script>
 
 <script>
 (() => {
-  const reduce = document.documentElement.classList.contains('calm');
-  const fx = document.getElementById('fx');
-  fx.textContent = reduce ? 'TURN EFFECTS ON' : 'FX ON';
-  fx.onclick = () => { try { localStorage.setItem('fx', reduce ? 'on' : 'off'); } catch {} location.reload(); };
   const root = document.documentElement;
 
   // flashlight follows the mouse (or your finger)
@@ -493,7 +483,7 @@
     cx.putImageData(img, 0, 0);
     cv.style.transform = `translate(${Math.random() * 10 - 5}%, ${Math.random() * 10 - 5}%)`;
   };
-  grain(); if (!reduce) setInterval(grain, 70);
+  grain(); setInterval(grain, 70);
 
   // REC clock + views ticking up
   const t0 = Date.now(), clock = document.getElementById('clock');
@@ -516,7 +506,7 @@
     setTimeout(() => glitches.forEach(g => g.classList.remove('go')), 90 + Math.random() * 120);
     setTimeout(glitch, 1800 + Math.random() * 3200);
   };
-  if (!reduce) setTimeout(glitch, 1200);
+  setTimeout(glitch, 1200);
 
   // typed tagline
   const lines = [
@@ -534,7 +524,7 @@
     typed.firstChild && typed.firstChild.nodeType === 3 ? typed.firstChild.textContent = l.slice(0, ci) : typed.insertBefore(document.createTextNode(l.slice(0, ci)), cur);
     setTimeout(type, del ? 22 : 45 + Math.random() * 40);
   };
-  if (reduce) typed.insertBefore(document.createTextNode(lines[0]), cur); else type();
+  type();
 
   // live comments
   const names = ['you', 'your friend', 'the host', 'bro'];
@@ -616,7 +606,7 @@
 
   // photos through a wet, failing camera
   const film = (cv, src) => {
-    const gl = !reduce && cv.getContext('webgl', { antialias: false });
+    const gl = cv.getContext('webgl', { antialias: false });
     if (!gl) { cv.remove(); return; }
     cv.addEventListener('webglcontextlost', () => cv.remove());
     const fs = `precision mediump float;uniform sampler2D t;uniform vec2 r,m;uniform float T,h;
@@ -659,7 +649,7 @@
     im.src = src;
   };
   film(document.getElementById('gl'), 'img-mimic.jpg');
-  if (!reduce) document.querySelectorAll('.tape img').forEach(im => new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); const c = document.createElement('canvas'); im.after(c); film(c, im.getAttribute('src')); }, { rootMargin: '300px' }).observe(im));
+  document.querySelectorAll('.tape img').forEach(im => new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); const c = document.createElement('canvas'); im.after(c); film(c, im.getAttribute('src')); }, { rootMargin: '300px' }).observe(im));
 
   // the lever: things crawl out and follow your mouse
   let bugs = [], raf = 0, lt = 0, mx = innerWidth / 2, my = innerHeight / 2;
@@ -679,13 +669,13 @@
     });
     raf = bugs.length ? requestAnimationFrame(crawl) : 0;
   };
-  const sw = document.getElementById('switch'), lp = document.getElementById('leverp'), calmText = lp.textContent;
+  const sw = document.getElementById('switch'), lp = document.getElementById('leverp'), leverText = lp.textContent;
   sw.onclick = () => {
     const on = document.body.classList.toggle('chaos'); sw.setAttribute('aria-pressed', on);
-    lp.textContent = on ? "The sign was right there. The Still Lifes in the game above are all awake now, too. Pull it again to calm things down." : calmText;
+    lp.textContent = on ? "The sign was right there. The Still Lifes in the game above are all awake now, too. Pull it again to calm things down." : leverText;
     bugs.forEach(b => b.s.remove()); bugs = [];
     add(on ? 'WHAT DID YOU DO' : 'ok good. never again');
-    if (on && !reduce) { bugs = Array.from({ length: 9 }, monster); lt = performance.now(); if (!raf) raf = requestAnimationFrame(crawl); }
+    if (on) { bugs = Array.from({ length: 9 }, monster); lt = performance.now(); if (!raf) raf = requestAnimationFrame(crawl); }
   };
 
   // emote wheel
